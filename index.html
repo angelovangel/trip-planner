@@ -690,7 +690,7 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:-1px}
 #panel{flex:1;overflow-y:auto}#panel ul,#panel ol{margin:0;padding:0;list-style:none}
 #panel ul button{width:100%;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:12px 16px;border-radius:0;border-bottom:1px solid var(--line)}
 #panel ul button:hover{background:var(--sel)}#panel ul button>span>*{display:block}#panel button.st{display:inline;width:auto;min-height:0;padding:0;border:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}#panel button.st:hover{text-decoration-color:currentColor}
-.bhead{padding:8px 16px 12px;border-bottom:1px solid var(--line)}.bhead .s{display:block}.lines{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lines button{min-height:36px;padding:0 11px;font-size:14px;background:var(--sel)}.lines button[aria-pressed=true]{background:var(--go);color:var(--ongo);font-weight:600}
+.bhead{padding:8px 16px 12px;border-bottom:1px solid var(--line)}.bhead .s{display:block}.maps{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding:0 16px 0 12px;border:1px solid var(--go);border-radius:22px;color:var(--go);font-weight:600;font-size:15px;text-decoration:none}.maps svg{width:20px;height:20px}.lines{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lines button{min-height:36px;padding:0 11px;font-size:14px;background:var(--sel)}.lines button[aria-pressed=true]{background:var(--go);color:var(--ongo);font-weight:600}
 .day{padding:8px 16px;font-weight:600;background:var(--sel)}.gone b{text-decoration:line-through}.more{padding:14px 16px;color:var(--dim)}.more button{border:1px solid var(--line);padding:0 14px;color:var(--ink)}
 .r{font-weight:700;font-size:15px;text-align:center;border-radius:6px;padding:4px 2px;min-width:54px}
 .h{font-weight:600;overflow-wrap:anywhere}.s{font-size:14px;color:var(--dim)}
@@ -739,7 +739,7 @@ header{position:fixed;z-index:20;top:calc(var(--top) + 10px);left:12px;right:12p
 .searching header .ends{display:grid;position:relative;grid-template-columns:auto 1fr 1fr;gap:10px}
 .searching .box{grid-column:2/4;position:static}.searching .box input{height:50px;border-radius:12px;border-color:var(--line);background:var(--sel)}
 .searching .ends #loc{grid-area:3/1/4/3;height:46px;border-radius:23px;font-size:15px}.searching .ends #pick{grid-area:3/3/4/4;height:46px;border-radius:23px;font-size:15px}
-.searching .box ul{top:calc(100% + 10px);left:-14px;right:-14px;width:auto;max-height:calc(100dvh - var(--top) - 250px);border:0;border-radius:0;box-shadow:none;padding:0;overscroll-behavior:contain}
+.searching .box ul{top:calc(100% + 10px);left:-14px;right:-14px;width:auto;max-height:max(130px,calc(var(--vh,100dvh) - var(--top) - 236px));border:0;border-radius:0;box-shadow:none;padding:0;overscroll-behavior:contain}
 .searching .box li{padding:13px 20px;border-radius:0;border-bottom:1px solid var(--line);font-size:16px}.searching .box li span{font-size:14px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 #where:not([hidden]){margin:10px auto 0;padding:11px 16px;border-radius:14px;background:#14221b;color:#fff;font-size:15px;box-shadow:0 3px 14px #0005;width:fit-content;max-width:100%}#where.bad{color:#ffd5d0}
@@ -771,7 +771,7 @@ footer{display:none;border:0;padding:0 18px calc(var(--bot) + 12px)}.athome foot
 @media(max-height:500px) and (min-width:561px) and (orientation:landscape){
 body{--l:env(safe-area-inset-left,0px)}
 header{left:calc(var(--l) + 12px);right:auto;width:376px}.searching header{width:auto;right:0;left:0;padding-left:calc(var(--l) + 14px)}
-.searching .box ul{max-height:calc(100dvh - var(--top) - 190px)}
+.searching .box ul{max-height:max(110px,calc(var(--vh,100dvh) - var(--top) - 236px))}
 #sheet{left:var(--l);right:auto;width:400px}
 .leaflet-top.leaflet-right{bottom:14px}.leaflet-bottom.leaflet-right{left:calc(var(--l) + 406px);bottom:2px}
 }
@@ -1210,6 +1210,8 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-stop]');
 const tap=p=>picking?setDest({lat:p.lat,lon:p.lon,name:short(p.name)}):openBoard(p);
 const dayKey=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:TZ});
 const dayName=t=>dayKey(t)===dayKey(now())?'Today':dayKey(t)===dayKey(now()+864e5)?'Tomorrow':new Date(t).toLocaleDateString('en-GB',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
+const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+const mapsLink=p=>{const c=p.lat.toFixed(6)+','+p.lon.toFixed(6);return APPLE?'https://maps.apple.com/?ll='+c+'&amp;q='+encodeURIComponent(short(p.name)).replace(/'/g,'%27'):'https://www.google.com/maps/search/?api=1&amp;query='+c};
 function openNear(){
   board={near:start,stop:null,rows:new Map,cursor:null,line:null,busy:false,err:false,run:null};
   open=null;path.clearLayers();pins.clearLayers();showRing();drawBoard();if(phone()){snap('half');frame()}$('panel').scrollTop=0;more()}
@@ -1234,7 +1236,7 @@ function drawBoard(){state();
   if(b.line&&!lines.some(x=>x.route===b.line))b.line=null;
   const l=all.filter(x=>!b.line||x.route===b.line);let day='';
   if(b.near)nearPins(l,n);
-  $('panel').innerHTML=`<div class="bhead">${`<button id="back">← ${b.parent?'Departures around '+(b.parent.near.name==='Your location'?'me':'start'):open?'Back to trip':stamp?'All trips':'Back'}</button>`}<b class="big">${b.near?'Departures '+(b.near.name==='Your location'?'around you':'near '+esc(b.near.name)):esc(short(b.stop.name))}</b><span class="s">${b.near?'Leaving from stops within 500 m':'All upcoming departures'}</span>${lines.length>1?`<div class="lines"><button data-line="" aria-pressed="${!b.line}">All</button>${lines.map(x=>`<button data-line="${esc(x.route)}" aria-pressed="${b.line===x.route}">${esc(x.route)}</button>`).join('')}</div>`:''}</div><ul>`+
+  $('panel').innerHTML=`<div class="bhead">${`<button id="back">← ${b.parent?'Departures around '+(b.parent.near.name==='Your location'?'me':'start'):open?'Back to trip':stamp?'All trips':'Back'}</button>`}<b class="big">${b.near?'Departures '+(b.near.name==='Your location'?'around you':'near '+esc(b.near.name)):esc(short(b.stop.name))}</b><span class="s">${b.near?'Leaving from stops within 500 m':'All upcoming departures'}</span>${b.near?'':`<a class="maps" href="${mapsLink(b.stop)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/></svg>Open in ${APPLE?'Apple':'Google'} Maps</a>`}${lines.length>1?`<div class="lines"><button data-line="" aria-pressed="${!b.line}">All</button>${lines.map(x=>`<button data-line="${esc(x.route)}" aria-pressed="${b.line===x.route}">${esc(x.route)}</button>`).join('')}</div>`:''}</div><ul>`+
     l.map((x,i)=>{const d=dayKey(x.t),h=d!==day?`<li class="day">${dayName(x.t)}</li>`:'',late=Math.round((x.t-x.plan)/6e4),m=till(x.t-n);day=d;
       return h+`<li><button data-i="${i}">${chip(x)}<span><b class="h">${esc(x.head)}</b>${b.near?`<span class="s">${esc(short(x.p.name))}${x.p.track?', platform '+plat(x.p.track):''}</span><span class="s ${x.t-n<walkTo(x)*6e4-3e4?'late':''}">${walkTo(x)} min walk</span>`:x.p.track?`<span class="s">Platform ${plat(x.p.track)}</span>`:''}</span><span class="t ${x.gone?'gone':''}"><b>${clock(x.t)}</b><span class="${x.gone||late>0?'late':''}">${x.gone?'cancelled':(m<1?'now':m<60?'in '+m+' min':x.live?'live':'planned')+(late>0?', +'+late:'')}</span></span></button></li>`}).join('')+'</ul>'+
     `<div class="more">${b.err?esc(b.err)+' <button id="more">Try again</button>':b.busy?(l.length?'Loading more…':'Loading departures…'):b.end?(all.length?'No later departures in the timetable.':'No departures found.'):'<button id="more">Later departures</button>'}</div>`;
@@ -1298,12 +1300,12 @@ function route(x){
       for(const p of[...l.mid.filter(p=>!p.cancelled),l.to])L.circleMarker(at(p),{radius:6,color:l.bg,weight:3,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(short(p.name))+' '+clock(p.arrival||p.scheduledArrival)).on('click',()=>tap(p)).addTo(path);
       L.marker(at(l.from),{interactive:false,icon:L.divIcon({className:'stop on up',html:`<i></i><span><b style="background:${l.bg};color:${l.fg}">${esc(l.route)}</b>${esc(short(l.from.name))} ${clock(l.a)}</span>`,iconSize:[0,0]})}).addTo(path)}}
   map.fitBounds(L.latLngBounds(all),{...pads(1),maxZoom:17})}
-function fields(){$('m-all').setAttribute('aria-pressed',!busOnly);$('m-bus').setAttribute('aria-pressed',busOnly);$('from').value=start?.name||'';$('to').value=dest?.name||'';$('title').textContent=document.title=dest?'Trips to '+dest.name:'Trip planner';
+function fields(){$('m-all').setAttribute('aria-pressed',!busOnly);$('m-bus').setAttribute('aria-pressed',busOnly);for(const[i,p]of[['from',start],['to',dest]])if(!dirty[i])$(i).value=p?.name||'';$('title').textContent=document.title=dest?'Trips to '+dest.name:'Trip planner';
   $('pill-t').textContent=dest?(start?start.name+' → ':'To ')+dest.name:'Where to?';$('clear').hidden=!(start||dest)}
 function reset(){board=null;open=null;rows=[];foot=null;stamp=null;path.clearLayers();showRing();pins.clearLayers();$('panel').innerHTML='';say(start&&dest?'Looking up trips…':start?(phone()?'Search for a place above to see trips from here.':'Enter a destination in To to see trips.'):dest?'Now enter where you start, or press Locate me.':''+(phone()?'Tap a stop on the map for its departures. Hold anywhere on the map to go there.':'Enter a start and a destination, or tap a stop for its departures.'));fields();
-  if(start&&dest)$('panel').innerHTML=bones;state();snap(start?'half':'peek');frame();load();if(start&&(!dest||wantNear))openNear();wantNear=false;if(start&&dest)closeSearch()}
+  if(start&&dest)$('panel').innerHTML=bones;state();snap(start?'half':'peek');frame();load();if(start&&(!dest||wantNear))openNear();wantNear=false;if(start&&dest&&!stay)closeSearch()}
 const bones='<div class="sk"><i></i><i></i><i></i></div>'.repeat(4);
-function setStart(p){start=p;reset()}
+function setStart(p){locating=false;start=p;reset()}
 function setDest(p){dest=p;pick(false);
   save();reset()}
 function save(){try{localStorage.setItem('bus-map',JSON.stringify({busOnly}))}catch(e){}}
@@ -1318,31 +1320,36 @@ async function german(l,set,name){
     if(m?.country&&m.country!=='DE')return no();if(m?.name)p.name=short(m.name)}catch(e){if(k!==spots)return}
   if(name)p.name=name;where('');set(p);return true}
 const moved=l=>{accuracy.remove();german(l,setStart)};
+const dirty={from:false,to:false},boxes={};let stay=false,locating=false,noLocation=false;
 // search boxes
 function search(id,set){
   const inp=$(id),ul=$(id+'-l');let hits=[],cur=-1,timer,n=0;
-  const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false');cur=-1},msg=t=>{hits=[];ul.innerHTML=`<li class="msg">${t}</li>`;ul.hidden=false};
-  const choose=i=>{const h=hits[i];if(h){close();inp.blur();set(h)}};
+  const other=id==='from'?'to':'from',close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false');cur=-1},msg=t=>{hits=[];ul.innerHTML=`<li class="msg">${t}</li>`;ul.hidden=false};
+  const choose=i=>{const h=hits[i];if(h){dirty[id]=false;hits=[];close();inp.blur();set(h)}};
+  // leaving a field on the phone's search page takes the best match, as Enter does
+  const commit=()=>{close();if(!dirty[id]||!hits.length)return;const h=hits[0];dirty[id]=false;hits=[];stay=true;try{set(h)}finally{stay=false}};
+  const offer=()=>{if(id==='from'&&searching&&!noLocation){hits=[];ul.innerHTML='<li role="option" data-here><b>Your location</b><span>Start from where you are</span></li>';ul.hidden=false}};
+  boxes[id]={close,commit};
   const mark=()=>[...ul.children].forEach((e,i)=>{e.setAttribute('aria-selected',i===cur);if(i===cur)e.scrollIntoView({block:'nearest'})});
-  inp.onfocus=()=>inp.select();
-  inp.oninput=()=>{clearTimeout(timer);const t=inp.value.trim(),k=++n;if(t.length<3)return close();timer=setTimeout(async()=>{
+  inp.onfocus=()=>{inp.select();if(searching){boxes[other].commit();if(!dirty[id])offer();else if(hits.length)ul.hidden=false}};
+  inp.oninput=()=>{clearTimeout(timer);dirty[id]=true;hits=[];if(id==='from')locating=false;const t=inp.value.trim(),k=++n;if(t.length<3){close();if(!t)offer();return}timer=setTimeout(async()=>{
     try{const j=await get(API+'v1/geocode?'+new URLSearchParams({text:t,language:'de',place:(start?at(start):HOME).map(x=>x.toFixed(2)).join(),placeBias:2,numResults:20}));if(k!==n)return;
       const seen=new Set;hits=j.filter(m=>m.country==='DE').map(m=>({lat:m.lat,lon:m.lon,stop:m.type==='STOP',name:m.type==='STOP'?short(m.name):m.type==='ADDRESS'&&m.houseNumber&&!m.name.includes(m.houseNumber)?m.name+' '+m.houseNumber:m.name,area:[m.zip,(m.areas||[]).find(a=>a.default)?.name].filter(Boolean).join(' ')})).filter(h=>!seen.has(h.name+h.area)&&seen.add(h.name+h.area)).slice(0,7);
       if(!hits.length)return msg(j.length?'Nothing found in Germany':'Nothing found');cur=0;
-      ul.innerHTML=hits.map((h,i)=>`<li role="option" data-i="${i}">${esc(h.name)}<span>${h.stop?'Stop, ':''}${esc(h.area)}</span></li>`).join('');ul.hidden=false;inp.setAttribute('aria-expanded','true');mark()
+      ul.innerHTML=hits.map((h,i)=>`<li role="option" data-i="${i}">${esc(h.name)}<span>${h.stop?'Stop, ':''}${esc(h.area)}</span></li>`).join('');if(searching&&document.activeElement===$(other))return commit();ul.hidden=false;inp.setAttribute('aria-expanded','true');mark()
     }catch(e){if(k===n)msg(esc(why(e)))}},350)};
-  inp.onkeydown=e=>{if(e.key==='Escape'){close();fields()}else if(e.key==='Enter'){e.preventDefault();choose(Math.max(cur,0))}else if(hits.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;mark()}};
-  ul.onpointerdown=e=>e.preventDefault();ul.onclick=e=>{const l=e.target.closest('li[data-i]');if(l)choose(+l.dataset.i)};
-  inp.onblur=()=>{clearTimeout(timer);n++;close();if(!inp.value.trim()&&(id==='from'?start:dest)){if(id==='from'){start=null;accuracy.remove()}else dest=null;reset()}else fields()}}
+  inp.onkeydown=e=>{if(e.key==='Escape'){dirty[id]=false;close();fields()}else if(e.key==='Enter'){e.preventDefault();choose(Math.max(cur,0))}else if(hits.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;mark()}};
+  ul.onpointerdown=e=>e.preventDefault();ul.onclick=e=>{if(e.target.closest('[data-here]')){close();inp.blur();return locate()}const l=e.target.closest('li[data-i]');if(l)choose(+l.dataset.i)};
+  inp.onblur=()=>{if(searching&&dirty[id]&&inp.value.trim())return;dirty[id]=false;clearTimeout(timer);n++;if(!searching)close();if(!inp.value.trim()&&(id==='from'?start:dest)){if(id==='from'){start=null;accuracy.remove()}else dest=null;reset()}else fields()}}
 search('from',p=>{accuracy.remove();where('');setStart({lat:p.lat,lon:p.lon,name:p.name});if(searching&&!dest)$('to').focus()});
-search('to',p=>{setDest({lat:p.lat,lon:p.lon,name:p.name});if(phone()&&!start){closeSearch();locate()}});
+search('to',p=>{setDest({lat:p.lat,lon:p.lon,name:p.name});if(searching&&!start)$('from').focus()});
 let tries=0,wantNear=false,nearNext=false;
-function locate(retry){tries=retry?1:0;where('Finding your location…');map.locate({enableHighAccuracy:!!retry,timeout:retry?20000:8000,maximumAge:60000})}
-map.on('locationfound',e=>{wantNear=nearNext;nearNext=false;german(e.latlng,setStart,'Your location').then(y=>{if(y)accuracy.setLatLng(e.latlng).setRadius(e.accuracy).addTo(map)})});
-map.on('locationerror',e=>{if(e.code>1&&!tries)return locate(true);nearNext=false;
-  where((e.code===1?'Location is blocked in this browser.':e.code===0?'This browser has no location service.':'Your device couldn’t find its location.')+' '+(phone()?'Type where you start instead.':'Type your start in From, or tap the map.'),1);if(phone()&&dest&&!start)openSearch('from')});
+function locate(retry){locating=true;if(dirty.from){dirty.from=false;boxes.from.close();fields()}tries=retry?1:0;where('Finding your location…');map.locate({enableHighAccuracy:!!retry,timeout:retry?20000:8000,maximumAge:60000})}
+map.on('locationfound',e=>{if(!locating){nearNext=false;return where('')}noLocation=false;wantNear=nearNext;nearNext=false;german(e.latlng,p=>{if(locating)setStart(p);else wantNear=false},'Your location').then(y=>{if(y&&start?.name==='Your location')accuracy.setLatLng(e.latlng).setRadius(e.accuracy).addTo(map)})});
+map.on('locationerror',e=>{if(!locating){nearNext=false;return where('')}if(e.code>1&&!tries)return locate(true);nearNext=locating=false;noLocation=true;
+  boxes.from.close();where((e.code===1?'Location is blocked in this browser.':e.code===0?'This browser has no location service.':'Your device couldn’t find its location.')+' '+(phone()?'Type where you start instead.':'Type your start in From, or tap the map.'),1);if(phone()&&dest&&!start)openSearch('from')});
 me.on('dragend',()=>moved(me.getLatLng()));goal.on('dragend',()=>german(goal.getLatLng(),setDest));
-map.on('click',e=>{if(picking)german(e.latlng,setDest);else if(phone())snap('peek');else if(!open&&(!board||board.near&&!board.run))moved(e.latlng)});
+map.on('click',e=>{if(picking)german(e.latlng,setDest);else if(phone()){const c=map.latLngToContainerPoint(e.latlng);let q=null,m=28;dots.eachLayer(d=>{const l=c.distanceTo(map.latLngToContainerPoint(d.getLatLng()));if(l<m){m=l;q=d}});q?q.fire('click'):snap('peek')}else if(!open&&(!board||board.near&&!board.run))moved(e.latlng)});
 $('m-all').onclick=()=>means(false);$('m-bus').onclick=()=>means(true);
 $('loc').onclick=()=>{if(searching&&!dest)$('to').focus();locate()};$('near').onclick=()=>{if(start?.name==='Your location'){wantNear=true;reset()}else{nearNext=true;locate()}};$('pick').onclick=()=>pick(!picking);
 // ---- phone: sheet, search page, back button
@@ -1367,7 +1374,7 @@ function snap(n){if(!phone())return;if(at0()&&n==='half')n='peek';level=n;setShe
   sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
   $('grip').onclick=()=>snap(level==='peek'?'half':level==='half'?'full':'half')}
 function openSearch(f){if(!phone()||searching)return;searching=true;pick(false);document.body.classList.add('searching');guard();$(f||(dest&&!start?'from':'to')).focus()}
-function closeSearch(){if(!searching)return;searching=false;document.body.classList.remove('searching');document.activeElement?.blur?.();guard()}
+function closeSearch(){if(!searching)return;searching=false;dirty.from=dirty.to=false;boxes.from.close();boxes.to.close();fields();document.body.classList.remove('searching');document.activeElement?.blur?.();guard()}
 $('open').onclick=()=>openSearch();$('close').onclick=closeSearch;
 $('clear').onclick=()=>{start=dest=null;accuracy.remove();where('');reset()};
 // one history entry while anything is open, so the phone's Back goes one step back in the page
@@ -1384,6 +1391,7 @@ map.on('contextmenu',e=>hold(e.latlng));
     t=setTimeout(()=>{hit=true;hold(map.mouseEventToLatLng({clientX:x,clientY:y}))},550)},{passive:true});
   m.addEventListener('touchmove',e=>{const c=e.touches[0];if(Math.hypot(c.clientX-x,c.clientY-y)>10)off()},{passive:true});
   m.addEventListener('touchend',e=>{off();if(hit&&e.cancelable)e.preventDefault();hit=false});m.addEventListener('touchcancel',off)}
+if(window.visualViewport){const f=()=>document.documentElement.style.setProperty('--vh',visualViewport.height+'px');visualViewport.addEventListener('resize',f);f()}
 small.addEventListener('change',()=>{closeSearch();layout();map.invalidateSize()});
 addEventListener('resize',()=>{if(phone()&&!searching)snap(level)});
 // installable from the phone's browser menu
