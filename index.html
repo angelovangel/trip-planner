@@ -1162,7 +1162,7 @@ function say(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''
 function where(t,bad){$('where').textContent=t;$('where').hidden=!t;$('where').className=bad?'bad':''}
 // room that the search bar and the sheet take from the map
 const pads=(wide)=>phone()&&side()?{paddingTopLeft:[420+(wide?40:0),wide?56:16],paddingBottomRight:[wide?100:70,wide?40:24]}:phone()?{paddingTopLeft:[wide?64:16,wide?110:78],paddingBottomRight:[wide?64:16,Math.min(sheetH,innerHeight*.55)+(wide?44:30)]}:wide?{paddingTopLeft:[120,64],paddingBottomRight:[130,60]}:{paddingTopLeft:[14,14],paddingBottomRight:[14,44]};
-const focusOn=p=>phone()?map.fitBounds(L.latLng(at(p)).toBounds(260),{...pads(),maxZoom:16.5}):map.panTo(at(p));
+const focusOn=(p,close)=>close?(z=>phone()?map.fitBounds(L.latLng(at(p)).toBounds(120),{...pads(),maxZoom:z}):map.setView(at(p),z))(Math.max(17,map.getZoom())):phone()?map.fitBounds(L.latLng(at(p)).toBounds(260),{...pads(),maxZoom:16.5}):map.panTo(at(p));
 function frame(){
   if(start){ring.setLatLng(at(start));me.setLatLng(at(start)).addTo(map)}else me.remove();
   if(dest)goal.setLatLng(at(dest)).setIcon(L.divIcon({className:'hbf',html:`<span>${esc(cut(dest.name))}</span>`,iconSize:[0,0]})).addTo(map);else goal.remove();
@@ -1216,10 +1216,12 @@ function openNear(){
   board={near:start,stop:null,rows:new Map,cursor:null,line:null,busy:false,err:false,run:null};
   open=null;path.clearLayers();pins.clearLayers();showRing();drawBoard();if(phone()){snap('half');frame()}$('panel').scrollTop=0;more()}
 function openBoard(p){
-  board={parent:board&&(board.near?board:board.parent),stop:p,rows:new Map,cursor:null,line:null,busy:false,err:false,run:null};
-  if(open)path.clearLayers();pins.clearLayers();showRing();mark();snap('half');focusOn(p);drawBoard();$('panel').scrollTop=0;more()}
-function mark(){path.clearLayers();const p=board.stop;if(!p)return;L.marker(at(p),{interactive:false,icon:L.divIcon({className:'stop on up',html:`<i></i><span style="padding-left:10px">${esc(short(p.name))}</span>`,iconSize:[0,0]})}).addTo(path)}
-function closeBoard(){if(board.parent){board=board.parent;board.run=null;path.clearLayers();showRing();drawBoard();snap('half');return frame()}
+  const line=!!(board?board.run:open);
+  board={parent:board&&(board.near||board.run?board:board.parent),stop:p,rows:new Map,cursor:null,line:null,busy:false,err:false,run:null};
+  pins.clearLayers();showRing();mark(line);snap('half');focusOn(p,line);drawBoard();$('panel').scrollTop=0;more()}
+function mark(line){if(line)path.eachLayer(l=>{if(l instanceof L.Marker)path.removeLayer(l)});else path.clearLayers();const p=board.stop;if(!p)return;L.marker(at(p),{interactive:false,icon:L.divIcon({className:'stop on up',html:`<i></i><span style="padding-left:10px">${esc(short(p.name))}</span>`,iconSize:[0,0]})}).addTo(path)}
+function closeBoard(){if(board.parent?.run){board=board.parent;return openRun(board.run.x,true)}
+  if(board.parent){board=board.parent;board.run=null;path.clearLayers();showRing();drawBoard();snap('half');return frame()}
   pins.clearLayers();board=null;path.clearLayers();const x=open&&rows.find(r=>r.id===open);if(x){ring.remove();draw();route(x)}else{open=null;draw();snap('half');if(phone()&&start)frame()}}
 async function more(fresh){
   const b=board;if(!b||b.busy)return;b.busy=true;b.err=false;if(!fresh)drawBoard();
@@ -1236,7 +1238,7 @@ function drawBoard(){state();
   if(b.line&&!lines.some(x=>x.route===b.line))b.line=null;
   const l=all.filter(x=>!b.line||x.route===b.line);let day='';
   if(b.near)nearPins(l,n);
-  $('panel').innerHTML=`<div class="bhead">${`<button id="back">← ${b.parent?'Departures around '+(b.parent.near.name==='Your location'?'me':'start'):open?'Back to trip':stamp?'All trips':'Back'}</button>`}<b class="big">${b.near?'Departures '+(b.near.name==='Your location'?'around you':'near '+esc(b.near.name)):esc(short(b.stop.name))}</b><span class="s">${b.near?'Leaving from stops within 500 m':'All upcoming departures'}</span>${b.near?'':`<a class="maps" href="${mapsLink(b.stop)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/></svg>Open in ${APPLE?'Apple':'Google'} Maps</a>`}${lines.length>1?`<div class="lines"><button data-line="" aria-pressed="${!b.line}">All</button>${lines.map(x=>`<button data-line="${esc(x.route)}" aria-pressed="${b.line===x.route}">${esc(x.route)}</button>`).join('')}</div>`:''}</div><ul>`+
+  $('panel').innerHTML=`<div class="bhead">${`<button id="back">← ${b.parent?.run?'Back to route':b.parent?'Departures around '+(b.parent.near.name==='Your location'?'me':'start'):open?'Back to trip':stamp?'All trips':'Back'}</button>`}<b class="big">${b.near?'Departures '+(b.near.name==='Your location'?'around you':'near '+esc(b.near.name)):esc(short(b.stop.name))}</b><span class="s">${b.near?'Leaving from stops within 500 m':'All upcoming departures'}</span>${b.near?'':`<a class="maps" href="${mapsLink(b.stop)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/></svg>Open in ${APPLE?'Apple':'Google'} Maps</a>`}${lines.length>1?`<div class="lines"><button data-line="" aria-pressed="${!b.line}">All</button>${lines.map(x=>`<button data-line="${esc(x.route)}" aria-pressed="${b.line===x.route}">${esc(x.route)}</button>`).join('')}</div>`:''}</div><ul>`+
     l.map((x,i)=>{const d=dayKey(x.t),h=d!==day?`<li class="day">${dayName(x.t)}</li>`:'',late=Math.round((x.t-x.plan)/6e4),m=till(x.t-n);day=d;
       return h+`<li><button data-i="${i}">${chip(x)}<span><b class="h">${esc(x.head)}</b>${b.near?`<span class="s">${esc(short(x.p.name))}${x.p.track?', platform '+plat(x.p.track):''}</span><span class="s ${x.t-n<walkTo(x)*6e4-3e4?'late':''}">${walkTo(x)} min walk</span>`:x.p.track?`<span class="s">Platform ${plat(x.p.track)}</span>`:''}</span><span class="t ${x.gone?'gone':''}"><b>${clock(x.t)}</b><span class="${x.gone||late>0?'late':''}">${x.gone?'cancelled':(m<1?'now':m<60?'in '+m+' min':x.live?'live':'planned')+(late>0?', +'+late:'')}</span></span></button></li>`}).join('')+'</ul>'+
     `<div class="more">${b.err?esc(b.err)+' <button id="more">Try again</button>':b.busy?(l.length?'Loading more…':'Loading departures…'):b.end?(all.length?'No later departures in the timetable.':'No departures found.'):'<button id="more">Later departures</button>'}</div>`;
@@ -1257,11 +1259,11 @@ function nearPins(l,n){
 function auto(){const b=board,p=$('panel');if(b&&!b.run&&!b.busy&&!b.err&&!b.end&&b.cursor&&b.rows.size<2000&&p.scrollHeight-p.scrollTop-p.clientHeight<200)more()}
 $('panel').addEventListener('scroll',auto,{passive:true});
 // one departure: its stops and route from here on
-async function openRun(x){
-  const b=board;b.top=$('panel').scrollTop;pins.clearLayers();snap('half');b.run={x,stops:null,err:false};drawRun();state();$('panel').scrollTop=0;
-  try{const j=await get(API+'v6/trip?'+new URLSearchParams({tripId:x.trip})),l=j.legs[0],all=[l.from,...(l.intermediateStops||[]),l.to];if(board!==b||b.run?.x!==x)return;
+async function openRun(x,again){
+  const b=board,kept=again&&b.run?.j;if(!again)b.top=$('panel').scrollTop;pins.clearLayers();snap('half');b.run={x,stops:null,err:false};drawRun();state();$('panel').scrollTop=0;
+  try{const j=kept||await get(API+'v6/trip?'+new URLSearchParams({tripId:x.trip})),l=j.legs[0],all=[l.from,...(l.intermediateStops||[]),l.to];if(board!==b||b.run?.x!==x)return;
     let a=all.findIndex(p=>p.stopId===x.p.stopId&&Date.parse(p.scheduledDeparture)===x.plan);if(a<0)a=all.findIndex(p=>p.stopId===x.p.stopId);if(a<0)a=0;
-    b.run.stops=all.slice(a);drawRun();
+    b.run.stops=all.slice(a);b.run.j=j;drawRun();
     let g=l.legGeometry?.points?slice(decode(l.legGeometry),all,a,all.length-1):[];if(g.length<2)g=b.run.stops.map(at);
     ring.remove();path.clearLayers();L.polyline(g,{color:'#fff',weight:11,opacity:.95}).addTo(path);L.polyline(g,{color:x.bg,weight:6}).addTo(path);
     b.run.stops.slice(1).filter(p=>!p.cancelled).forEach(p=>L.circleMarker(at(p),{radius:6,color:x.bg,weight:3,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(short(p.name))+' '+clock(p.arrival||p.scheduledArrival)).on('click',()=>tap(p)).addTo(path));
