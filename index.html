@@ -1170,7 +1170,7 @@ function frame(){
   if(start){ring.setLatLng(at(start));me.setLatLng(at(start)).addTo(map)}else me.remove();
   if(dest)goal.setLatLng(at(dest)).setIcon(L.divIcon({className:'hbf',html:`<span>${esc(cut(dest.name))}</span>`,iconSize:[0,0]})).addTo(map);else goal.remove();
   showRing();
-  const near=!!board?.near,close=phone()&&start&&(near||!dest),b=L.latLng(start?at(start):dest?at(dest):HOME).toBounds(close?2*Math.min(R,Math.max(185,(board?.reach||0)*1.2)):R*2);if(!near&&start&&dest&&map.distance(at(start),at(dest))<15000)b.extend(L.latLng(at(dest)).toBounds(200));map.fitBounds(b,{...pads(),maxZoom:close?16.5:19})}
+  const near=!!board?.near,close=phone()&&start&&(near||!dest),b=L.latLng(start?at(start):dest?at(dest):HOME).toBounds(close?2*Math.min(R,Math.max(240,(board?.reach||0)*1.2)):R*2);if(!near&&start&&dest&&map.distance(at(start),at(dest))<15000)b.extend(L.latLng(at(dest)).toBounds(200));map.fitBounds(b,{...pads(),maxZoom:close?15.5:19})}
 function showRing(){start?ring.addTo(map):ring.remove()}
 const chip=l=>`<span class="r" style="background:${l.bg};color:${l.fg}">${esc(l.route)}</span>`,chips=x=>`<span class="chips">${x.bus.map(chip).join('')}</span>`;
 const best=()=>rows.filter(x=>x.leave>now()-6e4).sort((a,b)=>a.arr-b.arr||b.leave-a.leave);
@@ -1242,7 +1242,7 @@ async function more(fresh){
       b.rows.set(s.tripId+'|'+p.stopId+'|'+p.scheduledDeparture,{t,plan:Date.parse(p.scheduledDeparture),p,trip:s.tripId,route:String(s.displayName||s.routeShortName||'').replace(/\s*\(\d+\)$/,''),head:s.headsign||short(s.tripTo?.name||''),bg:hex(s.routeColor,rail?'#3c414b':'#00693c'),fg:hex(s.routeTextColor,'#ffffff'),live:s.realTime,gone:s.cancelled||s.tripCancelled||p.cancelled})}
     if(!fresh){b.end=!j.stopTimes.length||j.nextPageCursor===b.cursor;b.cursor=j.nextPageCursor}
   }catch(e){if(!fresh)b.err=why(e)}
-  b.busy=false;if(board===b&&!b.run){drawBoard();if(b.near&&phone()&&!b.reach&&b.rows.size){b.reach=Math.min(...[...b.rows.values()].map(x=>map.distance(at(b.near),at(x.p))));if(b.reach>150)frame()}}}
+  b.busy=false;if(board===b&&!b.run){drawBoard();if(b.near&&phone()&&!b.reach&&b.rows.size){b.reach=Math.min(...[...b.rows.values()].map(x=>map.distance(at(b.near),at(x.p))));if(b.reach>200)frame()}}}
 function drawBoard(){state();
   const b=board,n=now(),all=upcoming(b,n),lines=[...new Map(all.map(x=>[x.route,x])).values()].sort((x,y)=>x.route.localeCompare(y.route,'de',{numeric:true}));
   if(b.line&&!lines.some(x=>x.route===b.line))b.line=null;
