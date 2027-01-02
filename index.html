@@ -690,7 +690,7 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:-1px}
 #panel{flex:1;overflow-y:auto}#panel ul,#panel ol{margin:0;padding:0;list-style:none}
 #panel ul button{width:100%;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:12px 16px;border-radius:0;border-bottom:1px solid var(--line)}
 #panel ul button:hover{background:var(--sel)}#panel ul button>span>*{display:block}#panel button.st{display:inline;width:auto;min-height:0;padding:0;border:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}#panel button.st:hover{text-decoration-color:currentColor}
-.bhead{padding:8px 16px 12px;border-bottom:1px solid var(--line)}.bhead .s{display:block}.maps{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding:0 16px 0 12px;border:1px solid var(--go);border-radius:22px;color:var(--go);font-weight:600;font-size:15px;text-decoration:none}.maps svg{width:20px;height:20px}.lines{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lines button{min-height:36px;padding:0 11px;font-size:14px;background:var(--sel)}.lines button[aria-pressed=true]{background:var(--go);color:var(--ongo);font-weight:600}
+.bhead{padding:8px 16px 12px;border-bottom:1px solid var(--line)}.bhead .s{display:block}.maps{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding:0 16px 0 12px;border:1px solid var(--go);border-radius:22px;color:var(--go);font-weight:600;font-size:15px;text-decoration:none}.maps svg{width:20px;height:20px}.lines{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lines button{min-height:36px;padding:0 11px;font-size:14px;background:var(--sel)}.lines button[aria-pressed=true]{background:var(--go);color:var(--ongo);font-weight:600}.lines button[style]{border:2px solid var(--c);background:none;color:var(--ink);font-weight:600}.lines button.on[style]{background:var(--c);color:var(--f)}
 .day{padding:8px 16px;font-weight:600;background:var(--sel)}.gone b{text-decoration:line-through}.more{padding:14px 16px;color:var(--dim)}.more button{border:1px solid var(--line);padding:0 14px;color:var(--ink)}
 .r{font-weight:700;font-size:15px;text-align:center;border-radius:6px;padding:4px 2px;min-width:54px}
 .h{font-weight:600;overflow-wrap:anywhere}.s{font-size:14px;color:var(--dim)}
@@ -705,7 +705,7 @@ button:focus-visible{outline:3px solid var(--go);outline-offset:-1px}
 #panel ol{margin-top:20px}#panel ol li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:32px;position:relative;padding-bottom:14px;font-size:15px}
 time{font-variant-numeric:tabular-nums;color:var(--dim)}
 #panel ol li::before{content:'';position:absolute;left:60px;top:10px;bottom:-10px;width:5px;background:var(--c)}#panel ol .f::before{background:none;border-left:5px dotted #1565c0;width:0}#panel ol .end::before{display:none}
-#panel ol li::after{content:'';position:absolute;left:56px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}#panel ol .f::after{border:3px solid #1565c0}#panel ol .end::after{background:var(--c)}
+#panel ol li::after{content:'';position:absolute;left:56px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}#panel ol .f::after{border:3px solid #1565c0}#panel ol .end::after{background:var(--c)}#panel ol .sum::after{display:none}#panel .sum button{min-height:36px;margin:-6px 0;padding:0 12px;background:var(--sel);font-size:14px}#panel ol .off::before{background:none}.act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:7px 0 4px}.step{width:53px;height:27px;flex:none}#panel .act .r{font-size:14px;padding:3px 9px;min-width:0}.view{margin-top:16px;grid-template-columns:1fr 1fr}
 footer{padding:8px 16px;font-size:13px;color:var(--dim);border-top:1px solid var(--line)}footer a{color:inherit}
 .soft{filter:grayscale(1) contrast(.8) brightness(1.13)}
 .stop i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #00693c;box-shadow:0 1px 3px #0006}
@@ -1129,7 +1129,7 @@ const now=()=>Date.now(),mins=ms=>Math.max(0,Math.round(ms/6e4)),till=ms=>Math.m
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''),plat=t=>esc(String(t).replace(/^Gl(eis)?\s*/i,''));
 const short=n=>n==='Freising'?'Freising Bahnhof':String(n).replace(/^Freising,\s*/,'');
 function parse(it){
-  const legs=it.legs.map(l=>({walk:l.mode==='WALK',a:Date.parse(l.startTime),b:Date.parse(l.endTime),m:Math.round(l.distance||0),from:l.from,to:l.to,mid:l.intermediateStops||[],geo:l.legGeometry,trip:l.tripId,
+  const legs=it.legs.map(l=>({walk:l.mode==='WALK',onRails:/RAIL|SUB|LONG|METRO|TRAM/.test(l.mode),a:Date.parse(l.startTime),b:Date.parse(l.endTime),m:Math.round(l.distance||0),from:l.from,to:l.to,mid:l.intermediateStops||[],geo:l.legGeometry,trip:l.tripId,
     rail:/RAIL|SUBURBAN|SUBWAY|LONG_DISTANCE/.test(l.mode),route:String(l.displayName||l.routeShortName||'').replace(/\s*\(\d+\)$/,''),bg:hex(l.routeColor,/RAIL|SUB|LONG/.test(l.mode)?'#3c414b':'#00693c'),fg:hex(l.routeTextColor,'#ffffff'),head:l.headsign,live:l.realTime,late:mins(Date.parse(l.startTime)-Date.parse(l.scheduledStartTime||l.startTime)),gone:l.cancelled})).filter(l=>!l.walk||l.b-l.a>=3e4);
   const bus=legs.filter(l=>!l.walk);
   return{id:bus.map(l=>l.trip).join('|'),legs,bus,f:bus[0],leave:Date.parse(it.startTime),arr:Date.parse(it.endTime)}}
@@ -1194,18 +1194,25 @@ function trip(x){links=[];
     const gap=mins(l.a-t);if(gap)seg.push(['Wait',gap,'wt','']);t=l.b;
     seg.push([l.walk?'Walk':esc(l.route),mins(l.b-l.a),l.walk?'w1':'',l.walk?'':`background:${l.bg};color:${l.fg}`]);
     if(l.walk)li.push(`<li class="f"><time>${clock(l.a)}</time><span>Walk ${mins(l.b-l.a)} min${l.m?`, ${l.m} m`:''}${i?'':' from '+(start.name==='Your location'?'your location':esc(start.name))}</span></li>`);
-    else{li.push(`<li style="--c:${l.bg}"><time>${clock(l.a)}</time><span>${stopLink(l.from,1)}${l.from.track?', platform '+plat(l.from.track):''}: get on ${esc(l.route)}${l.late?` <span class="late">+${l.late} min late</span>`:l.live?'':' (planned time)'}<span class="s" style="display:block">Direction ${esc(l.head)}</span></span></li>`,
-      ...l.mid.map(p=>`<li style="--c:${l.bg}"><time>${clock(p.arrival||p.scheduledArrival)}</time><span>${p.cancelled?`<span class="skip"><s>${esc(short(p.name))}</s> not served</span>`:stopLink(p)}</span></li>`));
-      li.push(`<li class="${x.legs[i+1]?'off':'end'}" style="--c:${l.bg}"><time>${clock(l.b)}</time><span>${stopLink(l.to,1)}: get off</span></li>`)}});
+    else{li.push(`<li style="--c:${l.bg}"><time>${clock(l.a)}</time><span>${stopLink(l.from,1)}${l.from.track?', platform '+plat(l.from.track):''}<span class="act">${step(1,l)}${chip(l)}${l.late?` <span class="late">+${l.late} min late</span>`:l.live?'':'<span class="s">planned time</span>'}</span><span class="s" style="display:block">Direction ${esc(l.head)}</span></span></li>`,
+      ...between(l.mid,l.bg,mins(l.b-l.a),p=>`<li style="--c:${l.bg}"><time>${clock(p.arrival||p.scheduledArrival)}</time><span>${p.cancelled?`<span class="skip"><s>${esc(short(p.name))}</s> not served</span>`:stopLink(p)}</span></li>`));
+      li.push(`<li class="${x.legs[i+1]?'off':'end'}" style="--c:${l.bg}"><time>${clock(l.b)}</time><span>${stopLink(l.to,1)}<span class="act">${step(0,l)}</span></span></li>`)}});
   if(x.legs.at(-1).walk)li.push(`<li class="end" style="--c:#14221b"><time>${clock(x.arr)}</time><span><b>${esc(dest.name)}</b></span></li>`);
   $('panel').innerHTML=`<div class="trip"><button id="back">← All trips</button>
 <div class="top">${chips(x)}<b class="big">${dur(mins(x.arr-n))} in total</b></div>
 <p class="go ${x.leave<n-6e4?'late':''}">${x.leave<n-6e4?'You would have to be on your way already.':wait?`Leave at ${clock(x.leave)}, arrive at ${clock(x.arr)}.`:`Leave now, arrive at ${clock(x.arr)}.`}</p>
-<div class="bar">${seg.map(([a,m,c,s])=>`<div class="${c}" style="flex:${Math.min(m,60)} 1 62px;${s}">${a}<b>${dur(m)}</b></div>`).join('')}</div><ol>${li.join('')}</ol></div>`;
+<div class="bar">${seg.map(([a,m,c,s])=>`<div class="${c}" style="flex:${Math.min(m,60)} 1 62px;${s}">${a}<b>${dur(m)}</b></div>`).join('')}</div>${views(x.legs.some(l=>!l.walk&&l.mid.length))}<ol>${li.join('')}</ol></div>`;
   $('back').onclick=back}
-let links=[];
+const BUS='<rect x="1" y="3" width="25" height="15" rx="3" fill="currentColor"/><path d="M4 6h5v5H4zM11 6h5v5h-5zM18 6h5v5h-5z" fill="var(--bg)"/><circle cx="7" cy="18.5" r="3" fill="currentColor" stroke="var(--bg)" stroke-width="1.5"/><circle cx="20" cy="18.5" r="3" fill="currentColor" stroke="var(--bg)" stroke-width="1.5"/>',
+  TRAIN='<path d="M4 3h13c5 0 9 6 9 10v2a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="currentColor"/><path d="M4 6h5v5H4zM11 6h5v5h-5zM18 6.300c2 .8 3.8 2.7 4.6 4.700H18z" fill="var(--bg)"/><path d="M1 21.500h25" stroke="currentColor" stroke-width="2"/>',
+  ARROW='<path d="M1 11h11M7.5 5.5 13 11l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+const step=(on,l)=>{const t=on?'Get on':'Get off';return`<svg class="step" viewBox="0 0 45 23" role="img" aria-label="${t}"><title>${t}</title>${on?ARROW:`<g transform="translate(30)">${ARROW}</g>`}<g transform="translate(${on?18:0})">${l.onRails?TRAIN:BUS}</g></svg>`};
+let links=[],allStops=!!memo.allStops;
+// a route's stops in between: one row each, or a single row that counts them
+const between=(mid,c,min,row)=>!mid.length?[]:allStops?mid.map(row):[`<li class="sum" style="--c:${c}"><time></time><span><button data-view="1" title="Show all stops">${mid.length} stop${mid.length>1?'s':''} in between${min?', '+dur(min):''}${(k=>k?` <span class="late">${k} not served</span>`:'')(mid.filter(p=>p.cancelled).length)}</button></span></li>`];
+const views=any=>any?`<div class="seg view" role="group" aria-label="Stops shown"><button data-view="" aria-pressed="${!allStops}">Short</button><button data-view="1" aria-pressed="${allStops}">All stops</button></div>`:'';
 const stopLink=(p,bold)=>{const n=esc(short(p.name)),t=bold?`<b>${n}</b>`:n;return p.stopId?`<button class="st" data-stop="${links.push(p)-1}" title="All departures">${t}</button>`:t};
-$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(b)tap(links[b.dataset.stop])});
+$('panel').addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){allStops=!!v.dataset.view;save();return draw()}const b=e.target.closest('[data-stop]');if(b)tap(links[b.dataset.stop])});
 // departures from one stop
 const tap=p=>picking?setDest({lat:p.lat,lon:p.lon,name:short(p.name)}):openBoard(p);
 const dayKey=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:TZ});
@@ -1238,7 +1245,7 @@ function drawBoard(){state();
   if(b.line&&!lines.some(x=>x.route===b.line))b.line=null;
   const l=all.filter(x=>!b.line||x.route===b.line);let day='';
   if(b.near)nearPins(l,n);
-  $('panel').innerHTML=`<div class="bhead">${`<button id="back">← ${b.parent?.run?'Back to route':b.parent?'Departures around '+(b.parent.near.name==='Your location'?'me':'start'):open?'Back to trip':stamp?'All trips':'Back'}</button>`}<b class="big">${b.near?'Departures '+(b.near.name==='Your location'?'around you':'near '+esc(b.near.name)):esc(short(b.stop.name))}</b><span class="s">${b.near?'Leaving from stops within 500 m':'All upcoming departures'}</span>${b.near?'':`<a class="maps" href="${mapsLink(b.stop)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/></svg>Open in ${APPLE?'Apple':'Google'} Maps</a>`}${lines.length>1?`<div class="lines"><button data-line="" aria-pressed="${!b.line}">All</button>${lines.map(x=>`<button data-line="${esc(x.route)}" aria-pressed="${b.line===x.route}">${esc(x.route)}</button>`).join('')}</div>`:''}</div><ul>`+
+  $('panel').innerHTML=`<div class="bhead">${`<button id="back">← ${b.parent?.run?'Back to route':b.parent?'Departures around '+(b.parent.near.name==='Your location'?'me':'start'):open?'Back to trip':stamp?'All trips':'Back'}</button>`}<b class="big">${b.near?'Departures '+(b.near.name==='Your location'?'around you':'near '+esc(b.near.name)):esc(short(b.stop.name))}</b><span class="s">${b.near?'Leaving from stops within 500 m':'All upcoming departures'}</span>${b.near?'':`<a class="maps" href="${mapsLink(b.stop)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.3a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/></svg>Open in ${APPLE?'Apple':'Google'} Maps</a>`}${lines.length>1?`<div class="lines"><button data-line="" aria-pressed="${!b.line}">All</button>${lines.map(x=>`<button data-line="${esc(x.route)}" class="${!b.line||b.line===x.route?'on':''}" style="--c:${x.bg};--f:${x.fg}" aria-pressed="${b.line===x.route}">${esc(x.route)}</button>`).join('')}</div>`:''}</div><ul>`+
     l.map((x,i)=>{const d=dayKey(x.t),h=d!==day?`<li class="day">${dayName(x.t)}</li>`:'',late=Math.round((x.t-x.plan)/6e4),m=till(x.t-n);day=d;
       return h+`<li><button data-i="${i}">${chip(x)}<span><b class="h">${esc(x.head)}</b>${b.near?`<span class="s">${esc(short(x.p.name))}${x.p.track?', platform '+plat(x.p.track):''}</span><span class="s ${x.t-n<walkTo(x)*6e4-3e4?'late':''}">${walkTo(x)} min walk</span>`:x.p.track?`<span class="s">Platform ${plat(x.p.track)}</span>`:''}</span><span class="t ${x.gone?'gone':''}"><b>${clock(x.t)}</b><span class="${x.gone||late>0?'late':''}">${x.gone?'cancelled':(m<1?'now':m<60?'in '+m+' min':x.live?'live':'planned')+(late>0?', +'+late:'')}</span></span></button></li>`}).join('')+'</ul>'+
     `<div class="more">${b.err?esc(b.err)+' <button id="more">Try again</button>':b.busy?(l.length?'Loading more…':'Loading departures…'):b.end?(all.length?'No later departures in the timetable.':'No departures found.'):'<button id="more">Later departures</button>'}</div>`;
@@ -1274,7 +1281,7 @@ function drawRun(){
   const {x,stops,err}=board.run,m=till(x.t-now()),late=Math.round((x.t-x.plan)/6e4);links=[];
   $('panel').innerHTML=`<div class="trip"><button id="back">← All departures</button><div class="top">${chip(x)}<div><b class="big">${esc(x.head)}</b><span class="s">From ${esc(short(x.p.name))}${x.p.track?', platform '+plat(x.p.track):''}</span></div></div>
 <p class="go ${x.gone?'late':''}">${x.gone?'This departure is cancelled.':`Leaves at ${clock(x.t)}, ${m?'in '+dur(m):'now'}.${late>0?` <span class="late">+${late} min late</span>`:''}`}</p>`+
-  (stops?'<ol>'+stops.map((p,i)=>`<li class="${i===stops.length-1?'end':''}" style="--c:${x.bg}"><time>${clock(i?p.arrival||p.scheduledArrival:x.t)}</time><span>${p.cancelled?`<span class="skip"><s>${esc(short(p.name))}</s> not served</span>`:stopLink(p,!i||i===stops.length-1)}</span></li>`).join('')+'</ol>':`<p class="s">${err?esc(err):'Loading stops…'}</p>`)+'</div>';
+  (stops?views(stops.length>2)+'<ol>'+(row=>{const e=stops.length-1,z=stops[e];return[row(stops[0],0),...between(stops.slice(1,-1),x.bg,mins(Date.parse(z.arrival||z.scheduledArrival)-x.t),(p,i)=>row(p,i+1)),...(e?[row(z,e)]:[])].join('')})((p,i)=>`<li class="${i===stops.length-1?'end':''}" style="--c:${x.bg}"><time>${clock(i?p.arrival||p.scheduledArrival:x.t)}</time><span>${p.cancelled?`<span class="skip"><s>${esc(short(p.name))}</s> not served</span>`:stopLink(p,!i||i===stops.length-1)}</span></li>`)+'</ol>':`<p class="s">${err?esc(err):'Loading stops…'}</p>`)+'</div>';
   $('back').onclick=()=>{const b=board;b.run=null;showRing();mark();b.near?frame():phone()?focusOn(b.stop):map.setView(at(b.stop),16);drawBoard();$('panel').scrollTop=b.top||0}}
 // every stop in view, one dot per stop name
 let dotReq=0,dotTimer;
@@ -1310,7 +1317,7 @@ const bones='<div class="sk"><i></i><i></i><i></i></div>'.repeat(4);
 function setStart(p){locating=false;start=p;reset()}
 function setDest(p){dest=p;pick(false);
   save();reset()}
-function save(){try{localStorage.setItem('bus-map',JSON.stringify({busOnly}))}catch(e){}}
+function save(){try{localStorage.setItem('bus-map',JSON.stringify({busOnly,allStops}))}catch(e){}}
 function means(b){busOnly=b;save();reset()}
 function pick(on){picking=on;if(on){closeSearch();snap('peek')}state();$('pick').setAttribute('aria-pressed',on);map.getContainer().style.cursor=on?'crosshair':'';where(on?'Tap the map where you want to go.':'')}
 const spot=l=>({lat:l.lat,lon:l.lng,name:'Point on the map'});let spots=0;
